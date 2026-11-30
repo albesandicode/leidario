@@ -1,5 +1,7 @@
-import { Component, signal } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterOutlet } from '@angular/router';
+import { LibroService } from './libro.service';
 
 @Component({
   imports: [RouterOutlet],
@@ -8,5 +10,6 @@ import { RouterOutlet } from '@angular/router';
   templateUrl: './app.html',
 })
 export class App {
-  protected readonly title = signal('frontend');
+  private readonly libroService = inject(LibroService);
+  protected readonly libros = toSignal(this.libroService.listar(), { initialValue: [] });
 }
