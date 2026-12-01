@@ -121,7 +121,7 @@ class LibroControllerTest {
 				.contentType(MediaType.APPLICATION_JSON)
 				.content(json))
 				.andExpect(status().isBadRequest())
-				.andExpect(jsonPath("$.mensaje").value("La nota debe estar entre 1 y 5"));
+				.andExpect(jsonPath("$.mensaje").value("La nota tiene que ser un número entero del 1 al 5"));
 
 		verify(libroService, never()).guardar(any(Libro.class));
 	}
@@ -220,6 +220,44 @@ class LibroControllerTest {
 				.content(json))
 				.andExpect(status().isBadRequest())
 				.andExpect(jsonPath("$.mensaje").value("Un libro no puede ir sin título"));
+
+		verify(libroService, never()).guardar(any(Libro.class));
+	}
+
+	@Test
+	void postConNotaConDecimalesDevuelve400YNoGuarda() throws Exception {
+		String json = """
+				{
+				  "titulo": "El nombre del viento",
+				  "estado": "LEIDO",
+				  "nota": 3.5
+				}
+				""";
+
+		mockMvc.perform(post("/api/libros")
+				.contentType(MediaType.APPLICATION_JSON)
+				.content(json))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.mensaje").value("La nota tiene que ser un número entero del 1 al 5"));
+
+		verify(libroService, never()).guardar(any(Libro.class));
+	}
+
+	@Test
+	void postConEstadoInventadoDevuelve400YNoGuardaAunqueFalteElTitulo() throws Exception {
+		// Sin título a propósito: si Jackson no puede leer el JSON, manda el error de ese campo
+		String json = """
+				{
+				  "estado": "FOO",
+				  "nota": 5
+				}
+				""";
+
+		mockMvc.perform(post("/api/libros")
+				.contentType(MediaType.APPLICATION_JSON)
+				.content(json))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.mensaje").value("El estado tiene que ser LEIDO, LEYENDO o QUIERO_LEER"));
 
 		verify(libroService, never()).guardar(any(Libro.class));
 	}

@@ -42,8 +42,8 @@ public class Libro {
 	private LocalDate fechaFin;
 
 	// Opcional: si viene null no se comprueba; si viene, del 1 al 5
-	@Min(value = 1, message = "La nota debe estar entre 1 y 5")
-	@Max(value = 5, message = "La nota debe estar entre 1 y 5")
+	@Min(value = 1, message = "La nota tiene que ser un número entero del 1 al 5")
+	@Max(value = 5, message = "La nota tiene que ser un número entero del 1 al 5")
 	private Integer nota;
 
 	// TEXT: sin el límite de 255 caracteres de un VARCHAR por defecto
