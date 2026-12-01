@@ -6,7 +6,8 @@ import { Libro } from './libro';
 @Service()
 export class LibroService {
   private readonly http = inject(HttpClient);
-  private readonly url = 'http://localhost:8080/api/libros';
+  // IP del PC en la red de casa: así el móvil también llega al servidor (localhost sería el propio móvil)
+  private readonly url = 'http://192.168.1.51:8080/api/libros';
 
   listar(): Observable<Libro[]> {
     return this.http.get<Libro[]>(this.url);

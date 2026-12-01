@@ -19,8 +19,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 import jakarta.validation.Valid;
 
-// CORS: solo el front de Angular (ng serve) puede leer las respuestas desde el navegador
-@CrossOrigin(origins = "http://localhost:4200")
+// CORS: solo el front de Angular (ng serve) puede leer las respuestas desde el navegador,
+// abierto en el PC (localhost) o en el móvil (IP del PC en la red de casa)
+@CrossOrigin(origins = { "http://localhost:4200", "http://192.168.1.51:4200" })
 @RestController
 @RequestMapping("/api/libros")
 public class LibroController {
