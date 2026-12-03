@@ -155,6 +155,20 @@ Fecha: 19-11 · Cuándo se hace: al principio del sprint 6, antes de la parte vi
 - Por qué: el orden ya funciona y está probado (9/0/0/0), y moverlo hoy supone hacer con prisa un test de servicio, que es algo nuevo para mí. Lo habitual es que esté en el servicio, así que queda apuntado como deuda técnica. 
 - Quién lo decidió: Sandi, porque yo no sabía qué opción elegir.
 
+## 19 · Un solo mensaje para las notas que no valen · 01-12-2026
+- Qué decidimos: la nota fuera de rango (7) y la nota con decimales (3.5) devuelven el mismo mensaje, el nuevo: "La nota tiene que ser un número entero del 1 al 5".
+- Alternativas que miramos: dejar dos mensajes, "La nota debe estar entre 1 y 5" para el 7 (APP3-002) y el nuevo para el 3.5 (APP3-006).
+- Por qué esta: el mensaje nuevo sirve para los dos casos, y quien usa la app ve un solo aviso para la nota, sin depender de cómo se haya equivocado.
+- Qué perdemos con ella: hay que tocar la validación de APP3-002 (el mensaje de `@Min` y `@Max` en `Libro`) y su test de la nota 7.
+- Cuándo la cambiaríamos: si algún día hiciera falta distinguir los dos fallos, por ejemplo para marcarlos de forma distinta en el formulario.
+
+## 20 · Los errores de lectura de Jackson responden antes que la validación · 01-12-2026
+- Qué decidimos: opción A. Si Jackson no puede leer un campo (estado FOO, nota 3.5), se responde con el error de ese campo aunque haya otros mal. Esto se salta el orden de D-017: con "sin título + FOO" sale el error del estado, no el del título.
+- Alternativas que miramos: B) respetar siempre el orden de D-017 (título, estado, nota), también con los errores de lectura.
+- Por qué esta: Jackson falla antes de que llegue a ejecutarse `@Valid`, así que en ese momento todavía no se sabe si falta el título. Para respetar el orden habría que recibir el estado y la nota como texto y comprobarlos a mano, y eso cambia la validación de APP3-002.
+- Qué perdemos con ella: el orden de D-017 deja de cumplirse siempre; en estos casos, primero se corrige el estado o la nota y después aparece el error del título.
+- Cuándo la cambiaríamos: cuando se haga el formulario.
+
 ## Pendiente de decidir (siguiente sprint, al diseñar la pantalla)
 
 - Navegación: ¿una sola pantalla con la cuadrícula y los filtros, o una pantalla aparte para añadir o editar un libro?

@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -17,6 +18,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import jakarta.validation.Valid;
+import tools.jackson.core.JacksonException;
 
 @RestController
 @RequestMapping("/api/libros")
@@ -69,5 +71,26 @@ public class LibroController {
 				.min(Comparator.comparingInt(e -> ORDEN_CAMPOS.indexOf(e.getField())))
 				.orElseThrow();
 		return Map.of("mensaje", error.getDefaultMessage());
+	}
+
+	// Mensaje para cada campo que Jackson puede no saber leer
+	private static final Map<String, String> MENSAJES_LECTURA = Map.of(
+			"estado", "El estado tiene que ser LEIDO, LEYENDO o QUIERO_LEER",
+			"nota", "La nota tiene que ser un número entero del 1 al 5");
+
+	// Jackson no puede leer un campo (estado FOO, nota 3.5) → 400 con { "mensaje": "..." } de ese campo.
+	// Pasa antes de @Valid, así que este error gana aunque haya otros campos mal (por ejemplo, sin título)
+	@ExceptionHandler(HttpMessageNotReadableException.class)
+	@ResponseStatus(HttpStatus.BAD_REQUEST)
+	public Map<String, String> jsonNoLegible(HttpMessageNotReadableException ex) {
+		String mensaje = null;
+		if (ex.getCause() instanceof JacksonException jacksonEx && !jacksonEx.getPath().isEmpty()) {
+			mensaje = MENSAJES_LECTURA.get(jacksonEx.getPath().getFirst().getPropertyName());
+		}
+		if (mensaje == null) {
+			// Otro campo o JSON mal formado: lo vuelvo a lanzar para que Spring responda como siempre
+			throw ex;
+		}
+		return Map.of("mensaje", mensaje);
 	}
 }
