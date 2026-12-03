@@ -9,6 +9,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -20,6 +21,9 @@ import org.springframework.web.bind.annotation.RestController;
 import jakarta.validation.Valid;
 import tools.jackson.core.JacksonException;
 
+// CORS: solo el front de Angular (ng serve) puede leer las respuestas desde el navegador,
+// abierto en el PC (localhost) o en el móvil (IP del PC en la red de casa)
+@CrossOrigin(origins = { "http://localhost:4200", "http://192.168.1.51:4200" })
 @RestController
 @RequestMapping("/api/libros")
 public class LibroController {

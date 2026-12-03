@@ -1,0 +1,25 @@
+<main>
+  <h1>Mis libros</h1>
+
+  <ul class="libros">
+    @for (libro of libros(); track libro.id) {
+      <li>
+        <h2>{{ libro.titulo }}</h2>
+        <dl>
+          <dt>Autor</dt>
+          <dd>{{ libro.autor }}</dd>
+          <dt>Estado</dt>
+          <dd>{{ libro.estado }}</dd>
+          <dt>Fecha de fin</dt>
+          <dd>{{ libro.fechaFin }}</dd>
+          <dt>Nota</dt>
+          <dd>{{ libro.nota }}</dd>
+          <dt>Comentario</dt>
+          <dd>{{ libro.comentario }}</dd>
+        </dl>
+      </li>
+    }
+  </ul>
+</main>
+
+<router-outlet />
