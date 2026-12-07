@@ -51,7 +51,7 @@ class LibroControllerTest {
 		mockMvc.perform(post("/api/libros")
 				.contentType(MediaType.APPLICATION_JSON)
 				.content(json))
-				.andExpect(status().isOk())
+				.andExpect(status().isCreated())
 				.andExpect(jsonPath("$.id").value(1))
 				.andExpect(jsonPath("$.titulo").value("El nombre del viento"))
 				.andExpect(jsonPath("$.autor").value("Patrick Rothfuss"))
@@ -141,7 +141,7 @@ class LibroControllerTest {
 		mockMvc.perform(post("/api/libros")
 				.contentType(MediaType.APPLICATION_JSON)
 				.content(json))
-				.andExpect(status().isOk())
+				.andExpect(status().isCreated())
 				.andExpect(jsonPath("$.titulo").value("El nombre del viento"));
 
 		verify(libroService).guardar(any(Libro.class));

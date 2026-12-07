@@ -38,7 +38,9 @@ public class LibroController {
 	}
 
 	// @Valid: si el libro no cumple las reglas de Libro, no se llega a llamar al servicio
+	// 201 Created: el POST crea un libro nuevo
 	@PostMapping
+	@ResponseStatus(HttpStatus.CREATED)
 	public Libro guardar(@Valid @RequestBody Libro libro) {
 		return libroService.guardar(libro);
 	}
