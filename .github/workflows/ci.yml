@@ -42,6 +42,5 @@ jobs:
           java-version: "21"
           cache: maven
 
-      # mvnw está en Git sin permiso de ejecución, por eso se invoca con sh
       - name: Ejecutar los tests del backend
-        run: sh ./mvnw -B test
+        run: ./mvnw -B test
