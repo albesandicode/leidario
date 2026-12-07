@@ -111,6 +111,16 @@ function textoONull(valor: string): string | null {
       min-height: 44px;
       font: inherit;
     }
+    /* iOS (Safari y Chrome) da al campo de fecha un ancho mínimo propio y se sale de la pantalla */
+    input[type='date'] {
+      min-width: 0;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    /* Sin la apariencia nativa, iOS centra la fecha: se alinea a la izquierda como el resto */
+    input[type='date']::-webkit-date-and-time-value {
+      text-align: left;
+    }
     button {
       margin-top: 1rem;
     }
