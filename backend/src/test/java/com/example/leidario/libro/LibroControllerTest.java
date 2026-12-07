@@ -3,16 +3,19 @@ package com.example.leidario.libro;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.contains;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -260,5 +263,63 @@ class LibroControllerTest {
 				.andExpect(jsonPath("$.mensaje").value("El estado tiene que ser LEIDO, LEYENDO o QUIERO_LEER"));
 
 		verify(libroService, never()).guardar(any(Libro.class));
+	}
+
+	@Test
+	void putConLibroValidoDevuelve200YElLibroEditado() throws Exception {
+		Libro editado = libro(1L, "El temor de un hombre sabio", EstadoLibro.LEYENDO, null);
+		when(libroService.editar(eq(1L), any(Libro.class))).thenReturn(Optional.of(editado));
+
+		String json = """
+				{
+				  "titulo": "El temor de un hombre sabio",
+				  "estado": "LEYENDO"
+				}
+				""";
+
+		mockMvc.perform(put("/api/libros/1")
+				.contentType(MediaType.APPLICATION_JSON)
+				.content(json))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.id").value(1))
+				.andExpect(jsonPath("$.titulo").value("El temor de un hombre sabio"))
+				.andExpect(jsonPath("$.estado").value("LEYENDO"));
+
+		verify(libroService).editar(eq(1L), any(Libro.class));
+	}
+
+	@Test
+	void putConIdQueNoExisteDevuelve404() throws Exception {
+		when(libroService.editar(eq(99L), any(Libro.class))).thenReturn(Optional.empty());
+
+		String json = """
+				{
+				  "titulo": "El nombre del viento",
+				  "estado": "LEIDO"
+				}
+				""";
+
+		mockMvc.perform(put("/api/libros/99")
+				.contentType(MediaType.APPLICATION_JSON)
+				.content(json))
+				.andExpect(status().isNotFound())
+				.andExpect(jsonPath("$.mensaje").value("No existe ningún libro con id 99"));
+	}
+
+	@Test
+	void putSinTituloDevuelve400YNoEdita() throws Exception {
+		String json = """
+				{
+				  "estado": "LEIDO"
+				}
+				""";
+
+		mockMvc.perform(put("/api/libros/1")
+				.contentType(MediaType.APPLICATION_JSON)
+				.content(json))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.mensaje").value("Un libro no puede ir sin título"));
+
+		verify(libroService, never()).editar(any(), any());
 	}
 }

@@ -12,7 +12,9 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -43,6 +45,20 @@ public class LibroController {
 	@ResponseStatus(HttpStatus.CREATED)
 	public Libro guardar(@Valid @RequestBody Libro libro) {
 		return libroService.guardar(libro);
+	}
+
+	// Edita el libro con el id de la URL; @Valid aplica las mismas reglas que al crear.
+	// Si llega un id en el cuerpo se ignora (READ_ONLY en Libro)
+	@PutMapping("/{id}")
+	public Libro editar(@PathVariable Long id, @Valid @RequestBody Libro libro) {
+		return libroService.editar(id, libro).orElseThrow(() -> new LibroNoEncontradoException(id));
+	}
+
+	// Id que no existe → 404 con { "mensaje": "..." }, el mismo formato que los 400
+	@ExceptionHandler(LibroNoEncontradoException.class)
+	@ResponseStatus(HttpStatus.NOT_FOUND)
+	public Map<String, String> libroNoEncontrado(LibroNoEncontradoException ex) {
+		return Map.of("mensaje", ex.getMessage());
 	}
 
 	// Orden de la lista: primero los LEYENDO, luego los LEIDO y al final los QUIERO_LEER
