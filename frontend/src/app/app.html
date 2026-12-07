@@ -1,6 +1,8 @@
 <main>
   <h1>Mis libros</h1>
 
+  <app-libro-form (guardado)="cargar()" />
+
   <ul class="libros">
     @for (libro of libros(); track libro.id) {
       <li>

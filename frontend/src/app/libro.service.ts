@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Service, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { Libro } from './libro';
+import { Libro, NuevoLibro } from './libro';
 
 @Service()
 export class LibroService {
@@ -11,5 +11,9 @@ export class LibroService {
 
   listar(): Observable<Libro[]> {
     return this.http.get<Libro[]>(this.url);
+  }
+
+  guardar(libro: NuevoLibro): Observable<Libro> {
+    return this.http.post<Libro>(this.url, libro);
   }
 }
