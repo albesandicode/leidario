@@ -3,8 +3,10 @@
 
   <app-libro-form (guardado)="cargar()" />
 
+  <app-filtro-estados [(estado)]="filtro" />
+
   <ul class="libros">
-    @for (libro of libros(); track libro.id) {
+    @for (libro of librosVisibles(); track libro.id) {
       <li>
         <h2>{{ libro.titulo }}</h2>
         <dl>
@@ -20,6 +22,10 @@
           <dd>{{ libro.comentario }}</dd>
         </dl>
       </li>
+    } @empty {
+      @if (filtro()) {
+        <li>No hay libros con este estado.</li>
+      }
     }
   </ul>
 </main>
