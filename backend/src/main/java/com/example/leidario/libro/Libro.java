@@ -2,6 +2,7 @@ package com.example.leidario.libro;
 
 import java.time.LocalDate;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import jakarta.persistence.Column;
@@ -12,6 +13,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -52,6 +54,14 @@ public class Libro {
 
 	// JPA necesita un constructor sin argumentos
 	public Libro() {
+	}
+
+	// Un libro leído tiene que llevar nota. Para @Valid es el campo "leidoConNota".
+	// JsonIgnore: no sale en el JSON; JPA tampoco lo ve, porque lee los campos y no los getters
+	@AssertTrue(message = "Un libro leído tiene que llevar nota")
+	@JsonIgnore
+	public boolean isLeidoConNota() {
+		return estado != EstadoLibro.LEIDO || nota != null;
 	}
 
 	public Long getId() {

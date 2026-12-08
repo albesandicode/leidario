@@ -18,6 +18,9 @@ export class App {
   // null = «Todos»
   protected readonly filtro = signal<EstadoLibro | null>(null);
 
+  // Libro abierto en el formulario para editarlo; null = el formulario sirve para añadir
+  protected readonly libroEditando = signal<Libro | null>(null);
+
   // Se filtra en el navegador sobre la lista del GET, así se mantiene el orden del servidor
   protected readonly librosVisibles = computed(() => {
     const filtro = this.filtro();
@@ -31,5 +34,11 @@ export class App {
   // Vuelve a pedir la lista al servidor: así un libro nuevo sale en el orden que decide el GET
   protected cargar(): void {
     this.libroService.listar().subscribe((libros) => this.libros.set(libros));
+  }
+
+  // Tras añadir o editar: el formulario vuelve a «Añadir libro» y se pide la lista otra vez
+  protected alGuardar(): void {
+    this.libroEditando.set(null);
+    this.cargar();
   }
 }

@@ -30,8 +30,10 @@ import tools.jackson.core.JacksonException;
 @RequestMapping("/api/libros")
 public class LibroController {
 
-	// Si fallan varios campos, se informa del primero en este orden
-	private static final List<String> ORDEN_CAMPOS = List.of("titulo", "estado", "nota");
+	// Si fallan varios campos, se informa del primero en este orden.
+	// leidoConNota es la regla «Leído sin nota» (isLeidoConNota en Libro); tiene que estar en la lista
+	// porque un campo que no está da -1 y ganaría a todos
+	private static final List<String> ORDEN_CAMPOS = List.of("titulo", "estado", "nota", "leidoConNota");
 
 	private final LibroService libroService;
 

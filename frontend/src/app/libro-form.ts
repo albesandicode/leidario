@@ -1,5 +1,15 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, inject, output, signal } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  effect,
+  inject,
+  input,
+  output,
+  signal,
+  untracked,
+  viewChild,
+} from '@angular/core';
 import {
   AbstractControl,
   FormControl,
@@ -8,12 +18,20 @@ import {
   ValidationErrors,
   Validators,
 } from '@angular/forms';
-import { EstadoLibro, NuevoLibro } from './libro';
+import { EstadoLibro, Libro, NuevoLibro } from './libro';
 import { LibroService } from './libro.service';
 
 // Un título con solo espacios cuenta como vacío (igual que @NotBlank en el servidor)
 function sinSoloEspacios(control: AbstractControl<string>): ValidationErrors | null {
   return control.value && control.value.trim() === '' ? { required: true } : null;
+}
+
+// Un libro leído tiene que llevar nota (igual que isLeidoConNota en el servidor).
+// Va en el grupo porque mira dos campos: el estado y la nota
+function leidoConNota(grupo: AbstractControl): ValidationErrors | null {
+  const estado = grupo.get('estado')?.value;
+  const nota = grupo.get('nota')?.value;
+  return estado === 'LEIDO' && (nota === null || nota === '') ? { leidoSinNota: true } : null;
 }
 
 // Texto vacío → null, para que el servidor guarde "sin dato" y no ""
@@ -26,10 +44,11 @@ function textoONull(valor: string): string | null {
   imports: [ReactiveFormsModule],
   template: `
     <form [formGroup]="form" (ngSubmit)="guardar()" novalidate>
-      <h2>Añadir libro</h2>
+      <h2>{{ libro() ? 'Editar libro' : 'Añadir libro' }}</h2>
 
       <label for="titulo">Título</label>
       <input
+        #campoTitulo
         id="titulo"
         type="text"
         formControlName="titulo"
@@ -71,13 +90,17 @@ function textoONull(valor: string): string | null {
         step="1"
         inputmode="numeric"
         formControlName="nota"
-        [attr.aria-invalid]="mostrarError('nota')"
-        [attr.aria-describedby]="mostrarError('nota') ? 'error-nota' : null"
+        [attr.aria-invalid]="mostrarError('nota') || faltaNota()"
+        [attr.aria-describedby]="
+          mostrarError('nota') ? 'error-nota' : faltaNota() ? 'error-nota-leido' : null
+        "
       />
       @if (mostrarError('nota')) {
         <p id="error-nota" class="error" role="alert">
           La nota tiene que ser un número entero del 1 al 5
         </p>
+      } @else if (faltaNota()) {
+        <p id="error-nota-leido" class="error" role="alert">Un libro leído tiene que llevar nota</p>
       }
 
       <label for="comentario">Comentario</label>
@@ -90,6 +113,9 @@ function textoONull(valor: string): string | null {
       <button type="submit" [disabled]="enviando()">
         {{ enviando() ? 'Guardando…' : 'Guardar' }}
       </button>
+      @if (libro()) {
+        <button type="button" class="secundario" (click)="cancelado.emit()">Cancelar</button>
+      }
     </form>
   `,
   styles: `
@@ -124,6 +150,12 @@ function textoONull(valor: string): string | null {
     button {
       margin-top: 1rem;
     }
+    .secundario {
+      margin-top: 0.5rem;
+      color: #1f1f1f;
+      background: #ffffff;
+      border: 2px solid #6b6b6b;
+    }
     .error {
       margin: 0;
       color: #a4161a;
@@ -133,8 +165,16 @@ function textoONull(valor: string): string | null {
 export class LibroForm {
   private readonly libroService = inject(LibroService);
 
-  // Avisa a la pantalla de que hay un libro nuevo, para que vuelva a pedir la lista
+  // Libro que se está editando; null = añadir uno nuevo
+  readonly libro = input<Libro | null>(null);
+
+  // Avisa a la pantalla de que hay un libro nuevo o editado, para que vuelva a pedir la lista
   readonly guardado = output<void>();
+
+  // Avisa de que se deja de editar sin guardar
+  readonly cancelado = output<void>();
+
+  private readonly campoTitulo = viewChild.required<ElementRef<HTMLInputElement>>('campoTitulo');
 
   protected readonly enviando = signal(false);
   protected readonly errorServidor = signal<string | null>(null);
@@ -153,12 +193,41 @@ export class LibroForm {
       Validators.pattern(/^\d+$/),
     ]),
     comentario: new FormControl('', { nonNullable: true }),
-  });
+  }, { validators: leidoConNota });
+
+  constructor() {
+    // Cada vez que cambia el libro a editar, el formulario se rellena con sus datos (o se vacía)
+    effect(() => {
+      const libro = this.libro();
+      untracked(() => {
+        this.errorServidor.set(null);
+        if (!libro) {
+          this.form.reset();
+          return;
+        }
+        this.form.reset({
+          titulo: libro.titulo,
+          autor: libro.autor ?? '',
+          estado: libro.estado,
+          fechaFin: libro.fechaFin ?? '',
+          nota: libro.nota,
+          comentario: libro.comentario ?? '',
+        });
+        // El foco va al título: en el móvil, además, el navegador sube hasta el formulario
+        this.campoTitulo().nativeElement.focus();
+      });
+    });
+  }
 
   // El error de un campo solo se enseña después de tocarlo o de pulsar Guardar
   protected mostrarError(campo: keyof typeof this.form.controls): boolean {
     const control = this.form.controls[campo];
     return control.invalid && control.touched;
+  }
+
+  // «Leído» sin nota: el aviso sale bajo la nota, cuando se ha tocado o al pulsar Guardar
+  protected faltaNota(): boolean {
+    return this.form.hasError('leidoSinNota') && this.form.controls.nota.touched;
   }
 
   protected guardar(): void {
@@ -179,8 +248,14 @@ export class LibroForm {
       comentario: textoONull(valor.comentario),
     };
 
+    // Con un libro para editar → PUT con su id; si no → POST de uno nuevo
+    const editando = this.libro();
+    const peticion = editando
+      ? this.libroService.editar(editando.id, libro)
+      : this.libroService.guardar(libro);
+
     this.enviando.set(true);
-    this.libroService.guardar(libro).subscribe({
+    peticion.subscribe({
       next: () => {
         this.enviando.set(false);
         this.form.reset();

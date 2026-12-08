@@ -101,7 +101,8 @@ describe('LibroForm', () => {
 
   it('si el servidor responde 400 enseña su mensaje y no borra nada', async () => {
     escribir('titulo', 'El nombre del viento');
-    escribir('estado', 'LEIDO');
+    // LEYENDO y no LEIDO: un libro leído sin nota ya no llega a enviarse
+    escribir('estado', 'LEYENDO');
 
     await pulsarGuardar();
 
@@ -112,6 +113,88 @@ describe('LibroForm', () => {
 
     expect(pantalla.textContent).toContain('Un libro no puede ir sin estado');
     expect(campo<HTMLInputElement>('titulo').value).toBe('El nombre del viento');
-    expect(campo<HTMLSelectElement>('estado').value).toBe('LEIDO');
+    expect(campo<HTMLSelectElement>('estado').value).toBe('LEYENDO');
+  });
+
+  it('con nota 3.5 avisa de que tiene que ser un entero del 1 al 5 y no envía nada', async () => {
+    escribir('titulo', 'El nombre del viento');
+    escribir('estado', 'LEIDO');
+    escribir('nota', '3.5');
+
+    await pulsarGuardar();
+
+    expect(pantalla.textContent).toContain('La nota tiene que ser un número entero del 1 al 5');
+    http.expectNone(URL);
+  });
+
+  it('«Leído» sin nota avisa y no envía nada; con nota 4 ya se envía', async () => {
+    escribir('titulo', 'El nombre del viento');
+    escribir('estado', 'LEIDO');
+
+    await pulsarGuardar();
+
+    expect(pantalla.textContent).toContain('Un libro leído tiene que llevar nota');
+    http.expectNone(URL);
+
+    escribir('nota', '4');
+    await pulsarGuardar();
+
+    const peticion = http.expectOne({ method: 'POST', url: URL });
+    expect(peticion.request.body.nota).toBe(4);
+    peticion.flush({ id: 1, ...peticion.request.body });
+  });
+
+  describe('editando un libro', () => {
+    const libro = {
+      id: 7,
+      titulo: 'El nombre del viento',
+      autor: 'Patrick Rothfuss',
+      estado: 'LEIDO' as const,
+      fechaFin: '2026-11-10',
+      nota: 5,
+      comentario: 'Muy bueno.',
+    };
+
+    async function abrirParaEditar(): Promise<void> {
+      fixture.componentRef.setInput('libro', libro);
+      await fixture.whenStable();
+    }
+
+    it('sale «Editar libro» con los 6 datos del libro en el formulario', async () => {
+      await abrirParaEditar();
+
+      expect(pantalla.querySelector('h2')?.textContent).toContain('Editar libro');
+      expect(campo<HTMLInputElement>('titulo').value).toBe('El nombre del viento');
+      expect(campo<HTMLInputElement>('autor').value).toBe('Patrick Rothfuss');
+      expect(campo<HTMLSelectElement>('estado').value).toBe('LEIDO');
+      expect(campo<HTMLInputElement>('fechaFin').value).toBe('2026-11-10');
+      expect(campo<HTMLInputElement>('nota').value).toBe('5');
+      expect(campo<HTMLTextAreaElement>('comentario').value).toBe('Muy bueno.');
+    });
+
+    it('al guardar manda un PUT a su id con los 6 datos y avisa de que se ha guardado', async () => {
+      let avisos = 0;
+      fixture.componentInstance.guardado.subscribe(() => avisos++);
+      await abrirParaEditar();
+      escribir('nota', '4');
+
+      await pulsarGuardar();
+
+      const peticion = http.expectOne(`${URL}/7`);
+      expect(peticion.request.method).toBe('PUT');
+      expect(peticion.request.body).toEqual({
+        titulo: 'El nombre del viento',
+        autor: 'Patrick Rothfuss',
+        estado: 'LEIDO',
+        fechaFin: '2026-11-10',
+        nota: 4,
+        comentario: 'Muy bueno.',
+      });
+
+      peticion.flush({ id: 7, ...peticion.request.body });
+      await fixture.whenStable();
+
+      expect(avisos).toBe(1);
+    });
   });
 });

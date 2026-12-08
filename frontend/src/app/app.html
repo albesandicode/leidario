@@ -1,14 +1,29 @@
 <main>
   <h1>Mis libros</h1>
 
-  <app-libro-form (guardado)="cargar()" />
+  <app-libro-form
+    [libro]="libroEditando()"
+    (guardado)="alGuardar()"
+    (cancelado)="libroEditando.set(null)"
+  />
 
   <app-filtro-estados [(estado)]="filtro" />
 
   <ul class="libros">
     @for (libro of librosVisibles(); track libro.id) {
       <li>
-        <h2>{{ libro.titulo }}</h2>
+        <!-- El título es el botón de editar; la › la pone el CSS, así no entra en el texto del h2 -->
+        <h2>
+          <button
+            type="button"
+            class="editar"
+            [attr.aria-describedby]="'cambiar-' + libro.id"
+            (click)="libroEditando.set(libro)"
+          >
+            {{ libro.titulo }}
+          </button>
+        </h2>
+        <p class="pista" [id]="'cambiar-' + libro.id">Cambiar datos</p>
         <dl>
           <dt>Autor</dt>
           <dd>{{ libro.autor }}</dd>

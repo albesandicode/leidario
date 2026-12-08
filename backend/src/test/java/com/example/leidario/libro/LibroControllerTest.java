@@ -295,7 +295,8 @@ class LibroControllerTest {
 		String json = """
 				{
 				  "titulo": "El nombre del viento",
-				  "estado": "LEIDO"
+				  "estado": "LEIDO",
+				  "nota": 5
 				}
 				""";
 
@@ -319,6 +320,79 @@ class LibroControllerTest {
 				.content(json))
 				.andExpect(status().isBadRequest())
 				.andExpect(jsonPath("$.mensaje").value("Un libro no puede ir sin título"));
+
+		verify(libroService, never()).editar(any(), any());
+	}
+
+	@Test
+	void putConNotaConDecimalesDevuelve400YNoEdita() throws Exception {
+		String json = """
+				{
+				  "titulo": "El nombre del viento",
+				  "estado": "LEIDO",
+				  "nota": 3.5
+				}
+				""";
+
+		mockMvc.perform(put("/api/libros/1")
+				.contentType(MediaType.APPLICATION_JSON)
+				.content(json))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.mensaje").value("La nota tiene que ser un número entero del 1 al 5"));
+
+		verify(libroService, never()).editar(any(), any());
+	}
+
+	@Test
+	void putSinEstadoDevuelve400YNoEdita() throws Exception {
+		String json = """
+				{
+				  "titulo": "El nombre del viento",
+				  "nota": 5
+				}
+				""";
+
+		mockMvc.perform(put("/api/libros/1")
+				.contentType(MediaType.APPLICATION_JSON)
+				.content(json))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.mensaje").value("Un libro no puede ir sin estado"));
+
+		verify(libroService, never()).editar(any(), any());
+	}
+
+	@Test
+	void postLeidoSinNotaDevuelve400YNoGuarda() throws Exception {
+		String json = """
+				{
+				  "titulo": "El nombre del viento",
+				  "estado": "LEIDO"
+				}
+				""";
+
+		mockMvc.perform(post("/api/libros")
+				.contentType(MediaType.APPLICATION_JSON)
+				.content(json))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.mensaje").value("Un libro leído tiene que llevar nota"));
+
+		verify(libroService, never()).guardar(any(Libro.class));
+	}
+
+	@Test
+	void putLeidoSinNotaDevuelve400YNoEdita() throws Exception {
+		String json = """
+				{
+				  "titulo": "El nombre del viento",
+				  "estado": "LEIDO"
+				}
+				""";
+
+		mockMvc.perform(put("/api/libros/1")
+				.contentType(MediaType.APPLICATION_JSON)
+				.content(json))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.mensaje").value("Un libro leído tiene que llevar nota"));
 
 		verify(libroService, never()).editar(any(), any());
 	}
