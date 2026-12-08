@@ -21,4 +21,9 @@ export class LibroService {
   editar(id: number, libro: NuevoLibro): Observable<Libro> {
     return this.http.put<Libro>(`${this.url}/${id}`, libro);
   }
+
+  // Borra el libro con ese id; el servidor responde con el libro borrado
+  eliminar(id: number): Observable<Libro> {
+    return this.http.delete<Libro>(`${this.url}/${id}`);
+  }
 }

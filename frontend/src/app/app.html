@@ -9,33 +9,73 @@
 
   <app-filtro-estados [(estado)]="filtro" />
 
+  <!-- Siempre en la página: así el lector de pantalla lee el aviso en cuanto cambia -->
+  <p class="aviso" role="status">{{ aviso() }}</p>
+
   <ul class="libros">
     @for (libro of librosVisibles(); track libro.id) {
       <li>
-        <!-- El título es el botón de editar; la › la pone el CSS, así no entra en el texto del h2 -->
-        <h2>
-          <button
-            type="button"
-            class="editar"
-            [attr.aria-describedby]="'cambiar-' + libro.id"
-            (click)="libroEditando.set(libro)"
-          >
-            {{ libro.titulo }}
-          </button>
-        </h2>
-        <p class="pista" [id]="'cambiar-' + libro.id">Cambiar datos</p>
-        <dl>
-          <dt>Autor</dt>
-          <dd>{{ libro.autor }}</dd>
-          <dt>Estado</dt>
-          <dd>{{ libro.estado }}</dd>
-          <dt>Fecha de fin</dt>
-          <dd>{{ libro.fechaFin }}</dd>
-          <dt>Nota</dt>
-          <dd>{{ libro.nota }}</dd>
-          <dt>Comentario</dt>
-          <dd>{{ libro.comentario }}</dd>
-        </dl>
+        @if (libroABorrar() === libro.id) {
+          <!-- La tarjeta da la vuelta: en vez de los datos, la pregunta -->
+          <div class="confirmar" role="group" [attr.aria-labelledby]="'pregunta-' + libro.id">
+            <p [id]="'pregunta-' + libro.id">
+              <strong>¿Eliminar «{{ libro.titulo }}»?</strong> No se puede deshacer.
+            </p>
+            @if (errorBorrar(); as mensaje) {
+              <p class="error" role="alert">{{ mensaje }}</p>
+            }
+            <div class="botones">
+              <button
+                type="button"
+                class="peligro"
+                [disabled]="borrando()"
+                (click)="confirmarBorrar(libro)"
+              >
+                {{ borrando() ? 'Eliminando…' : 'Sí, eliminar' }}
+              </button>
+              <button #noBorrar type="button" (click)="cancelarBorrar(libro.id)">
+                No, dejarlo
+              </button>
+            </div>
+          </div>
+        } @else {
+          <div class="cabecera">
+            <!-- El título es el botón de editar; la › la pone el CSS, así no entra en el texto del h2 -->
+            <h2>
+              <button
+                type="button"
+                class="editar"
+                [attr.aria-describedby]="'cambiar-' + libro.id"
+                (click)="libroEditando.set(libro)"
+              >
+                {{ libro.titulo }}
+              </button>
+            </h2>
+            <button
+              #botonBorrar
+              type="button"
+              class="borrar"
+              [attr.data-id]="libro.id"
+              [attr.aria-label]="'Eliminar ' + libro.titulo"
+              (click)="pedirBorrar(libro)"
+            >
+              ×
+            </button>
+          </div>
+          <p class="pista" [id]="'cambiar-' + libro.id">Cambiar datos</p>
+          <dl>
+            <dt>Autor</dt>
+            <dd>{{ libro.autor }}</dd>
+            <dt>Estado</dt>
+            <dd>{{ libro.estado }}</dd>
+            <dt>Fecha de fin</dt>
+            <dd>{{ libro.fechaFin }}</dd>
+            <dt>Nota</dt>
+            <dd>{{ libro.nota }}</dd>
+            <dt>Comentario</dt>
+            <dd>{{ libro.comentario }}</dd>
+          </dl>
+        }
       </li>
     } @empty {
       @if (filtro()) {
