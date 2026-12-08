@@ -1,6 +1,6 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { App } from './app';
 
 describe('App', () => {
@@ -61,5 +61,94 @@ describe('App', () => {
     expect(libros.length).toBe(1);
     expect(libros[0].querySelector('h2')?.textContent).toContain('El nombre del viento');
     http.verify();
+  });
+
+  describe('filtro por estado', () => {
+    const url = 'http://192.168.1.51:8080/api/libros';
+
+    function libro(id: number, titulo: string, estado: string) {
+      return { id, titulo, autor: null, estado, fechaFin: null, nota: null, comentario: null };
+    }
+
+    const librosDePrueba = [
+      libro(1, 'Leyendo A', 'LEYENDO'),
+      libro(2, 'Leyendo B', 'LEYENDO'),
+      libro(3, 'Leído C', 'LEIDO'),
+      libro(4, 'Quiero leer D', 'QUIERO_LEER'),
+    ];
+
+    let fixture: ComponentFixture<App>;
+
+    // Abre la pantalla con la lista que devuelve el GET
+    async function abrir(libros: unknown[]): Promise<HTMLElement> {
+      const http = TestBed.inject(HttpTestingController);
+      fixture = TestBed.createComponent(App);
+      http.expectOne(url).flush(libros);
+      await fixture.whenStable();
+      return fixture.nativeElement as HTMLElement;
+    }
+
+    function boton(pantalla: HTMLElement, texto: string): HTMLButtonElement {
+      return [...pantalla.querySelectorAll<HTMLButtonElement>('[aria-label="Filtrar por estado"] button')]
+        .find((b) => b.textContent?.trim() === texto)!;
+    }
+
+    async function pulsar(pantalla: HTMLElement, texto: string): Promise<void> {
+      boton(pantalla, texto).click();
+      await fixture.whenStable();
+    }
+
+    function titulos(pantalla: HTMLElement): string[] {
+      return [...pantalla.querySelectorAll('ul.libros li h2')].map((h2) => h2.textContent!.trim());
+    }
+
+    it('al abrir, «Todos» está activo y se ven todos los libros', async () => {
+      const pantalla = await abrir(librosDePrueba);
+
+      expect(boton(pantalla, 'Todos').getAttribute('aria-pressed')).toBe('true');
+      for (const texto of ['Quiero leer', 'Leyendo', 'Leído']) {
+        expect(boton(pantalla, texto).getAttribute('aria-pressed')).toBe('false');
+      }
+      expect(titulos(pantalla)).toEqual(['Leyendo A', 'Leyendo B', 'Leído C', 'Quiero leer D']);
+    });
+
+    it('al pulsar «Leyendo» solo salen los libros que se están leyendo', async () => {
+      const pantalla = await abrir(librosDePrueba);
+
+      await pulsar(pantalla, 'Leyendo');
+
+      expect(titulos(pantalla)).toEqual(['Leyendo A', 'Leyendo B']);
+      expect(boton(pantalla, 'Leyendo').getAttribute('aria-pressed')).toBe('true');
+      expect(boton(pantalla, 'Todos').getAttribute('aria-pressed')).toBe('false');
+    });
+
+    it('«Leído» y «Quiero leer» dejan solo los libros de su estado', async () => {
+      const pantalla = await abrir(librosDePrueba);
+
+      await pulsar(pantalla, 'Leído');
+      expect(titulos(pantalla)).toEqual(['Leído C']);
+
+      await pulsar(pantalla, 'Quiero leer');
+      expect(titulos(pantalla)).toEqual(['Quiero leer D']);
+    });
+
+    it('al volver a «Todos» salen otra vez todos los libros', async () => {
+      const pantalla = await abrir(librosDePrueba);
+
+      await pulsar(pantalla, 'Leído');
+      await pulsar(pantalla, 'Todos');
+
+      expect(titulos(pantalla)).toEqual(['Leyendo A', 'Leyendo B', 'Leído C', 'Quiero leer D']);
+      expect(boton(pantalla, 'Todos').getAttribute('aria-pressed')).toBe('true');
+    });
+
+    it('si no hay libros del estado elegido, lo dice', async () => {
+      const pantalla = await abrir([libro(1, 'Leyendo A', 'LEYENDO')]);
+
+      await pulsar(pantalla, 'Leído');
+
+      expect(titulos(pantalla)).toEqual([]);
+      expect(pantalla.querySelector('ul.libros')?.textContent).toContain('No hay libros con este estado.');
+    });
   });
 });

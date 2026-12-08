@@ -1,11 +1,12 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { Libro } from './libro';
+import { FiltroEstados } from './filtro-estados';
+import { EstadoLibro, Libro } from './libro';
 import { LibroForm } from './libro-form';
 import { LibroService } from './libro.service';
 
 @Component({
-  imports: [RouterOutlet, LibroForm],
+  imports: [RouterOutlet, LibroForm, FiltroEstados],
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',
@@ -13,6 +14,15 @@ import { LibroService } from './libro.service';
 export class App {
   private readonly libroService = inject(LibroService);
   protected readonly libros = signal<Libro[]>([]);
+
+  // null = «Todos»
+  protected readonly filtro = signal<EstadoLibro | null>(null);
+
+  // Se filtra en el navegador sobre la lista del GET, así se mantiene el orden del servidor
+  protected readonly librosVisibles = computed(() => {
+    const filtro = this.filtro();
+    return filtro ? this.libros().filter((libro) => libro.estado === filtro) : this.libros();
+  });
 
   constructor() {
     this.cargar();
