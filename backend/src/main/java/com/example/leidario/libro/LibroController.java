@@ -10,6 +10,7 @@ import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -54,6 +55,12 @@ public class LibroController {
 	@PutMapping("/{id}")
 	public Libro editar(@PathVariable Long id, @Valid @RequestBody Libro libro) {
 		return libroService.editar(id, libro).orElseThrow(() -> new LibroNoEncontradoException(id));
+	}
+
+	// Borra el libro con el id de la URL y responde 200 con el libro que se ha borrado
+	@DeleteMapping("/{id}")
+	public Libro eliminar(@PathVariable Long id) {
+		return libroService.eliminar(id).orElseThrow(() -> new LibroNoEncontradoException(id));
 	}
 
 	// Id que no existe → 404 con { "mensaje": "..." }, el mismo formato que los 400

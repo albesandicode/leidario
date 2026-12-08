@@ -7,6 +7,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -395,5 +396,33 @@ class LibroControllerTest {
 				.andExpect(jsonPath("$.mensaje").value("Un libro leído tiene que llevar nota"));
 
 		verify(libroService, never()).editar(any(), any());
+	}
+
+	@Test
+	void deleteDevuelve200YElLibroEliminado() throws Exception {
+		when(libroService.eliminar(eq(1L))).thenReturn(Optional.of(libroDePrueba()));
+
+		mockMvc.perform(delete("/api/libros/1"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.id").value(1))
+				.andExpect(jsonPath("$.titulo").value("El nombre del viento"))
+				.andExpect(jsonPath("$.autor").value("Patrick Rothfuss"))
+				.andExpect(jsonPath("$.estado").value("LEIDO"))
+				.andExpect(jsonPath("$.fechaFin").value("2026-11-10"))
+				.andExpect(jsonPath("$.nota").value(5))
+				.andExpect(jsonPath("$.comentario").value("Muy bueno."));
+
+		verify(libroService).eliminar(eq(1L));
+	}
+
+	@Test
+	void deleteConIdQueNoExisteDevuelve404() throws Exception {
+		when(libroService.eliminar(eq(99L))).thenReturn(Optional.empty());
+
+		mockMvc.perform(delete("/api/libros/99"))
+				.andExpect(status().isNotFound())
+				.andExpect(jsonPath("$.mensaje").value("No existe ningún libro con id 99"));
+
+		verify(libroService).eliminar(eq(99L));
 	}
 }

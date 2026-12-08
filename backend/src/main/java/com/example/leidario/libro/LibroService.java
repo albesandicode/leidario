@@ -35,4 +35,13 @@ public class LibroService {
 			return libroRepository.save(libro);
 		});
 	}
+
+	// Borra el libro y lo devuelve tal como estaba.
+	// Empty si no existe ningún libro con ese id
+	public Optional<Libro> eliminar(Long id) {
+		return libroRepository.findById(id).map(libro -> {
+			libroRepository.delete(libro);
+			return libro;
+		});
+	}
 }
