@@ -105,6 +105,100 @@ describe('App', () => {
     http.verify();
   });
 
+  describe('eliminar un libro', () => {
+    const url = 'http://192.168.1.51:8080/api/libros';
+    const libro = {
+      id: 3,
+      titulo: 'El nombre del viento',
+      autor: null,
+      estado: 'LEYENDO',
+      fechaFin: null,
+      nota: null,
+      comentario: null,
+    };
+
+    let fixture: ComponentFixture<App>;
+    let http: HttpTestingController;
+    let pantalla: HTMLElement;
+
+    // Abre la pantalla con el libro de prueba y pulsa su ×
+    async function pulsarLaX(): Promise<void> {
+      http = TestBed.inject(HttpTestingController);
+      fixture = TestBed.createComponent(App);
+      pantalla = fixture.nativeElement as HTMLElement;
+      http.expectOne(url).flush([libro]);
+      await fixture.whenStable();
+
+      pantalla.querySelector<HTMLButtonElement>('[aria-label="Eliminar El nombre del viento"]')!.click();
+      await fixture.whenStable();
+    }
+
+    function boton(texto: string): HTMLButtonElement {
+      return [...pantalla.querySelectorAll<HTMLButtonElement>('ul.libros button')].find(
+        (b) => b.textContent?.trim() === texto,
+      )!;
+    }
+
+    it('al pulsar la × la tarjeta pregunta, el foco va a «No, dejarlo» y no se borra nada', async () => {
+      await pulsarLaX();
+
+      expect(pantalla.querySelector('ul.libros li')?.textContent).toContain(
+        '¿Eliminar «El nombre del viento»?',
+      );
+      expect(document.activeElement).toBe(boton('No, dejarlo'));
+      http.expectNone({ method: 'DELETE' });
+      http.verify();
+    });
+
+    it('con «No, dejarlo» el libro sigue en la lista y no se manda ningún DELETE', async () => {
+      await pulsarLaX();
+
+      boton('No, dejarlo').click();
+      await fixture.whenStable();
+
+      expect(pantalla.querySelector('ul.libros li h2')?.textContent).toContain('El nombre del viento');
+      expect(pantalla.textContent).not.toContain('¿Eliminar');
+      // El foco vuelve a la × de ese libro
+      expect(document.activeElement?.getAttribute('aria-label')).toBe('Eliminar El nombre del viento');
+      http.expectNone({ method: 'DELETE' });
+      http.verify();
+    });
+
+    it('con «Sí, eliminar» manda el DELETE, vuelve a pedir la lista y el libro ya no está', async () => {
+      await pulsarLaX();
+
+      boton('Sí, eliminar').click();
+      await fixture.whenStable();
+
+      http.expectOne({ method: 'DELETE', url: `${url}/3` }).flush(libro);
+      http.expectOne({ method: 'GET', url }).flush([]);
+      await fixture.whenStable();
+
+      expect(pantalla.querySelectorAll('ul.libros li').length).toBe(0);
+      expect(pantalla.querySelector('[role="status"]')?.textContent).toContain(
+        'Se ha eliminado «El nombre del viento»',
+      );
+      http.verify();
+    });
+
+    it('si el servidor responde 404, avisa de que ya no existe y vuelve a pedir la lista', async () => {
+      await pulsarLaX();
+
+      boton('Sí, eliminar').click();
+      await fixture.whenStable();
+
+      http
+        .expectOne({ method: 'DELETE', url: `${url}/3` })
+        .flush({ mensaje: 'No existe ningún libro con id 3' }, { status: 404, statusText: 'Not Found' });
+      http.expectOne({ method: 'GET', url }).flush([]);
+      await fixture.whenStable();
+
+      expect(pantalla.querySelector('[role="status"]')?.textContent).toContain('Ese libro ya no existe');
+      expect(pantalla.querySelectorAll('ul.libros li').length).toBe(0);
+      http.verify();
+    });
+  });
+
   describe('filtro por estado', () => {
     const url = 'http://192.168.1.51:8080/api/libros';
 

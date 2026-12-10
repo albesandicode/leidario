@@ -38,3 +38,70 @@
   font-size: 0.875rem;
   color: #6b6b6b;
 }
+
+/* Cabecera de la tarjeta: el título (editar) ocupa el ancho y la × queda a la derecha */
+.cabecera {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.cabecera h2 {
+  flex: 1;
+  min-width: 0;
+}
+
+/* La × es pequeña a la vista, pero su zona táctil mide 44 × 44 px */
+.borrar {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  font-size: 1.5rem;
+  line-height: 1;
+  color: #6b6b6b;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.borrar:focus-visible,
+.confirmar button:focus-visible {
+  outline: 3px solid #1f1f1f;
+  outline-offset: 2px;
+}
+
+.confirmar p {
+  margin: 0 0 0.75rem;
+}
+
+.confirmar .botones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.confirmar button {
+  min-height: 44px;
+  padding: 0 1rem;
+  font: inherit;
+  color: #1f1f1f;
+  background: #ffffff;
+  border: 2px solid #6b6b6b;
+  border-radius: 22px;
+}
+
+/* Borrar no se deshace: el botón que borra es el único rojo */
+.confirmar .peligro {
+  color: #ffffff;
+  background: #a4161a;
+  border-color: #a4161a;
+}
+
+.error {
+  color: #a4161a;
+}
+
+.aviso:empty {
+  display: none;
+}
