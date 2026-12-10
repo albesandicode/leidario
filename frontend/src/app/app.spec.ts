@@ -63,6 +63,48 @@ describe('App', () => {
     http.verify();
   });
 
+  it('al pulsar el título de un libro se abre relleno; al guardar hace PUT y enseña los datos nuevos', async () => {
+    const url = 'http://192.168.1.51:8080/api/libros';
+    const http = TestBed.inject(HttpTestingController);
+    const fixture = TestBed.createComponent(App);
+    const compiled = fixture.nativeElement as HTMLElement;
+    const libro = {
+      id: 3,
+      titulo: 'El nombre del viento',
+      autor: null,
+      estado: 'LEYENDO',
+      fechaFin: null,
+      nota: null,
+      comentario: null,
+    };
+
+    http.expectOne(url).flush([libro]);
+    await fixture.whenStable();
+
+    compiled.querySelector<HTMLButtonElement>('ul.libros li h2 button')!.click();
+    await fixture.whenStable();
+
+    expect(compiled.querySelector('form h2')?.textContent).toContain('Editar libro');
+    const titulo = compiled.querySelector<HTMLInputElement>('#titulo')!;
+    expect(titulo.value).toBe('El nombre del viento');
+    expect(compiled.querySelector<HTMLSelectElement>('#estado')!.value).toBe('LEYENDO');
+
+    titulo.value = 'El temor de un hombre sabio';
+    titulo.dispatchEvent(new Event('input'));
+    compiled.querySelector('form')!.dispatchEvent(new Event('submit'));
+    await fixture.whenStable();
+
+    const editado = { ...libro, titulo: 'El temor de un hombre sabio' };
+    http.expectOne({ method: 'PUT', url: `${url}/3` }).flush(editado);
+    http.expectOne({ method: 'GET', url }).flush([editado]);
+    await fixture.whenStable();
+
+    expect(compiled.querySelector('ul.libros li h2')?.textContent).toContain('El temor de un hombre sabio');
+    // Tras guardar, el formulario vuelve a ser el de añadir
+    expect(compiled.querySelector('form h2')?.textContent).toContain('Añadir libro');
+    http.verify();
+  });
+
   describe('filtro por estado', () => {
     const url = 'http://192.168.1.51:8080/api/libros';
 

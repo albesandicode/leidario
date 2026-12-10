@@ -1,0 +1,40 @@
+/* El título del libro es el botón de editar: ocupa todo el ancho y mide al menos 44 px */
+.libros h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.editar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  font: inherit;
+  text-align: left;
+  color: #1f1f1f;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+/* La › va en CSS: así no forma parte del texto del título.
+   El «/ ''» le da un texto alternativo vacío para que el lector de pantalla no la lea */
+.editar::after {
+  content: '›' / '';
+  font-size: 1.5rem;
+  color: #6b6b6b;
+}
+
+.editar:focus-visible {
+  outline: 3px solid #1f1f1f;
+  outline-offset: 2px;
+}
+
+.pista {
+  margin: 0 0 0.5rem;
+  font-size: 0.875rem;
+  color: #6b6b6b;
+}
