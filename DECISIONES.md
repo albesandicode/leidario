@@ -169,6 +169,20 @@ Fecha: 19-11 · Cuándo se hace: al principio del sprint 6, antes de la parte vi
 - Qué perdemos con ella: el orden de D-017 deja de cumplirse siempre; en estos casos, primero se corrige el estado o la nota y después aparece el error del título.
 - Cuándo la cambiaríamos: cuando se haga el formulario.
 
+## 21 · Despliegue en Render + Neon · 15-12-2026
+- Qué decidimos: opción B. Spring y Angular en Render (plan gratis) y PostgreSQL en Neon (plan gratis).
+- Alternativas que miramos: Railway Hobby (5 $/mes, sin espera al arrancar); la base gratis de Render.
+- Por qué esta: es gratis y la base de Neon no caduca (la gratis de Render caduca a los 30 días).
+- Qué perdemos con ella: ~1 min de espera en la primera carga, porque Render duerme el servicio gratis. Render no tiene Java nativo, así que Spring necesita un Dockerfile.
+- Cuándo la cambiaríamos: cuando la app tenga usuarios reales y la espera moleste; entonces, pagar.
+
+## 22 · El DELETE responde 204 · 15-12-2026
+- Qué decidimos: `DELETE /api/libros/{id}` responde 204 No Content, sin cuerpo.
+- Alternativas que miramos: 200 con el libro borrado en el cuerpo (lo que hace hoy).
+- Por qué esta: el front no usa el cuerpo de la respuesta, y 204 dice justo eso: borrado y sin cuerpo.
+- Qué perdemos con ella: nada que se use hoy; si algún día hiciera falta "deshacer", habría que guardar el libro en el front antes de borrar.
+- Cuándo la cambiaríamos: si el front necesita el libro borrado.
+
 ## Pendiente de decidir (siguiente sprint, al diseñar la pantalla)
 
 - Navegación: ¿una sola pantalla con la cuadrícula y los filtros, o una pantalla aparte para añadir o editar un libro?
