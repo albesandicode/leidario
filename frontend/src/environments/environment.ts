@@ -1,4 +1,4 @@
-// TODO: cambiar al publicar (aún no hay servidor)
+// Build de producción (el front publicado en Render): pide los libros a la API en Render
 export const environment = {
-  apiUrl: 'http://192.168.1.51:8080/api',
+  apiUrl: 'https://leidario-api.onrender.com/api',
 };

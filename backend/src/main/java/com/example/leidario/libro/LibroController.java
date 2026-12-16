@@ -24,9 +24,11 @@ import org.springframework.web.bind.annotation.RestController;
 import jakarta.validation.Valid;
 import tools.jackson.core.JacksonException;
 
-// CORS: solo el front de Angular (ng serve) puede leer las respuestas desde el navegador,
-// abierto en el PC (localhost) o en el móvil (IP del PC en la red de casa)
-@CrossOrigin(origins = { "http://localhost:4200", "http://192.168.1.51:4200" })
+// CORS: solo el front de Angular puede leer las respuestas desde el navegador.
+// El origen sale de la variable de entorno CORS_ORIGINS (en Render, el dominio del front);
+// si no existe, http://localhost:4200. Se pueden poner varios separados por comas, por ejemplo
+// CORS_ORIGINS=http://localhost:4200,http://192.168.1.51:4200 para probar en el móvil en casa
+@CrossOrigin(origins = "${CORS_ORIGINS:http://localhost:4200}")
 @RestController
 @RequestMapping("/api/libros")
 public class LibroController {
