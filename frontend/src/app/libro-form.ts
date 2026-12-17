@@ -18,7 +18,8 @@ import {
   ValidationErrors,
   Validators,
 } from '@angular/forms';
-import { EstadoLibro, Libro, NuevoLibro } from './libro';
+import { EstadoLibroPipe } from './estado-libro.pipe';
+import { ESTADOS_LIBRO, EstadoLibro, Libro, NuevoLibro } from './libro';
 import { LibroService } from './libro.service';
 
 // Un título con solo espacios cuenta como vacío (igual que @NotBlank en el servidor)
@@ -41,7 +42,7 @@ function textoONull(valor: string): string | null {
 
 @Component({
   selector: 'app-libro-form',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, EstadoLibroPipe],
   template: `
     <form [formGroup]="form" (ngSubmit)="guardar()" novalidate>
       <h2>{{ libro() ? 'Editar libro' : 'Añadir libro' }}</h2>
@@ -70,9 +71,9 @@ function textoONull(valor: string): string | null {
         [attr.aria-describedby]="mostrarError('estado') ? 'error-estado' : null"
       >
         <option value="">Elige un estado</option>
-        <option value="QUIERO_LEER">Quiero leer</option>
-        <option value="LEYENDO">Leyendo</option>
-        <option value="LEIDO">Leído</option>
+        @for (estado of estados; track estado) {
+          <option [value]="estado">{{ estado | estadoLibro }}</option>
+        }
       </select>
       @if (mostrarError('estado')) {
         <p id="error-estado" class="error" role="alert">Un libro no puede ir sin estado</p>
@@ -175,6 +176,9 @@ export class LibroForm {
   readonly cancelado = output<void>();
 
   private readonly campoTitulo = viewChild.required<ElementRef<HTMLInputElement>>('campoTitulo');
+
+  // Opciones del desplegable: el value es el enum, el texto lo pone el pipe
+  protected readonly estados = ESTADOS_LIBRO;
 
   protected readonly enviando = signal(false);
   protected readonly errorServidor = signal<string | null>(null);

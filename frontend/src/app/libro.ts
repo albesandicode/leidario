@@ -1,5 +1,8 @@
 export type EstadoLibro = 'QUIERO_LEER' | 'LEYENDO' | 'LEIDO';
 
+// Orden en el que se ofrecen los estados en el formulario y en el filtro
+export const ESTADOS_LIBRO: EstadoLibro[] = ['QUIERO_LEER', 'LEYENDO', 'LEIDO'];
+
 export interface Libro {
   id: number;
   titulo: string;

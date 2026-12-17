@@ -10,13 +10,14 @@ import {
   viewChildren,
 } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { EstadoLibroPipe } from './estado-libro.pipe';
 import { FiltroEstados } from './filtro-estados';
 import { EstadoLibro, Libro } from './libro';
 import { LibroForm } from './libro-form';
 import { LibroService } from './libro.service';
 
 @Component({
-  imports: [RouterOutlet, LibroForm, FiltroEstados],
+  imports: [RouterOutlet, LibroForm, FiltroEstados, EstadoLibroPipe],
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',
