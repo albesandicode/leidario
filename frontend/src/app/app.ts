@@ -27,6 +27,9 @@ export class App {
   private readonly libroService = inject(LibroService);
   protected readonly libros = signal<Libro[]>([]);
 
+  // false hasta que responde el primer GET: así «Aún no hay libros» no sale mientras se carga
+  protected readonly cargado = signal(false);
+
   // null = «Todos»
   protected readonly filtro = signal<EstadoLibro | null>(null);
 
@@ -72,7 +75,10 @@ export class App {
 
   // Vuelve a pedir la lista al servidor: así un libro nuevo sale en el orden que decide el GET
   protected cargar(): void {
-    this.libroService.listar().subscribe((libros) => this.libros.set(libros));
+    this.libroService.listar().subscribe((libros) => {
+      this.libros.set(libros);
+      this.cargado.set(true);
+    });
   }
 
   // Tras añadir o editar: el formulario vuelve a «Añadir libro» y se pide la lista otra vez

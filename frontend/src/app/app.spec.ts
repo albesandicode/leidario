@@ -33,7 +33,7 @@ describe('App', () => {
 
     http.expectOne(url).flush([]);
     await fixture.whenStable();
-    expect(compiled.querySelectorAll('ul.libros li').length).toBe(0);
+    expect(compiled.querySelectorAll('ul.libros li h2').length).toBe(0);
 
     const titulo = compiled.querySelector<HTMLInputElement>('#titulo')!;
     titulo.value = 'El nombre del viento';
@@ -174,7 +174,7 @@ describe('App', () => {
       http.expectOne({ method: 'GET', url }).flush([]);
       await fixture.whenStable();
 
-      expect(pantalla.querySelectorAll('ul.libros li').length).toBe(0);
+      expect(pantalla.querySelectorAll('ul.libros li h2').length).toBe(0);
       expect(pantalla.querySelector('[role="status"]')?.textContent).toContain(
         'Se ha eliminado «El nombre del viento»',
       );
@@ -194,7 +194,7 @@ describe('App', () => {
       await fixture.whenStable();
 
       expect(pantalla.querySelector('[role="status"]')?.textContent).toContain('Ese libro ya no existe');
-      expect(pantalla.querySelectorAll('ul.libros li').length).toBe(0);
+      expect(pantalla.querySelectorAll('ul.libros li h2').length).toBe(0);
       http.verify();
     });
   });
@@ -306,6 +306,27 @@ describe('App', () => {
 
       const fecha = pantalla.querySelector('ul.libros li dt:nth-of-type(3) + dd')!.textContent!.trim();
       expect(fecha).toBe('—');
+    });
+
+    it('sin ningún libro, la lista dice «Aún no hay libros que mostrar.»', async () => {
+      const pantalla = await abrir([]);
+
+      expect(pantalla.querySelector('ul.libros')?.textContent?.trim()).toBe('Aún no hay libros que mostrar.');
+    });
+
+    it('sin ningún libro y con un filtro pulsado, sigue diciendo «Aún no hay libros que mostrar.»', async () => {
+      const pantalla = await abrir([]);
+
+      await pulsar(pantalla, 'Leyendo');
+
+      expect(pantalla.querySelector('ul.libros')?.textContent?.trim()).toBe('Aún no hay libros que mostrar.');
+    });
+
+    it('mientras el GET no ha respondido, la lista no dice nada', () => {
+      fixture = TestBed.createComponent(App);
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.querySelector('ul.libros')?.textContent?.trim()).toBe('');
     });
   });
 });

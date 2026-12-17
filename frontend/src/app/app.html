@@ -78,8 +78,13 @@
         }
       </li>
     } @empty {
-      @if (filtro()) {
-        <li>No hay libros con este estado.</li>
+      <!-- Nada hasta que responde el GET. Sin ningún libro manda «Aún no hay…», aunque haya un filtro pulsado -->
+      @if (cargado()) {
+        @if (libros().length === 0) {
+          <li>Aún no hay libros que mostrar.</li>
+        } @else if (filtro()) {
+          <li>No hay libros con este estado.</li>
+        }
       }
     }
   </ul>
