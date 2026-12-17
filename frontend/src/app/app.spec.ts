@@ -293,5 +293,19 @@ describe('App', () => {
       const estado = pantalla.querySelector('ul.libros li dt:nth-of-type(2) + dd')!.textContent!.trim();
       expect(estado).toBe('Leído');
     });
+
+    it('la tarjeta muestra la fecha de fin como dd/MM/yyyy', async () => {
+      const pantalla = await abrir([{ ...libro(3, 'Leído C', 'LEIDO'), fechaFin: '2026-12-17' }]);
+
+      const fecha = pantalla.querySelector('ul.libros li dt:nth-of-type(3) + dd')!.textContent!.trim();
+      expect(fecha).toBe('17/12/2026');
+    });
+
+    it('si el libro no tiene fecha de fin, la tarjeta muestra «—»', async () => {
+      const pantalla = await abrir([libro(1, 'Leyendo A', 'LEYENDO')]);
+
+      const fecha = pantalla.querySelector('ul.libros li dt:nth-of-type(3) + dd')!.textContent!.trim();
+      expect(fecha).toBe('—');
+    });
   });
 });
