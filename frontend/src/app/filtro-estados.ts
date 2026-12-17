@@ -1,23 +1,29 @@
 import { Component, model } from '@angular/core';
-import { EstadoLibro } from './libro';
-
-interface OpcionFiltro {
-  valor: EstadoLibro | null;
-  texto: string;
-}
+import { EstadoLibroPipe } from './estado-libro.pipe';
+import { ESTADOS_LIBRO, EstadoLibro } from './libro';
 
 @Component({
   selector: 'app-filtro-estados',
+  imports: [EstadoLibroPipe],
   template: `
     <div role="group" aria-label="Filtrar por estado">
-      @for (opcion of opciones; track opcion.texto) {
+      <!-- «Todos» no es un estado del libro: va fijo, fuera del pipe -->
+      <button
+        type="button"
+        [class.activo]="estado() === null"
+        [attr.aria-pressed]="estado() === null"
+        (click)="estado.set(null)"
+      >
+        Todos
+      </button>
+      @for (valor of estados; track valor) {
         <button
           type="button"
-          [class.activo]="estado() === opcion.valor"
-          [attr.aria-pressed]="estado() === opcion.valor"
-          (click)="estado.set(opcion.valor)"
+          [class.activo]="estado() === valor"
+          [attr.aria-pressed]="estado() === valor"
+          (click)="estado.set(valor)"
         >
-          {{ opcion.texto }}
+          {{ valor | estadoLibro }}
         </button>
       }
     </div>
@@ -50,10 +56,5 @@ export class FiltroEstados {
   // null = «Todos»: es el filtro activo al abrir la pantalla
   readonly estado = model<EstadoLibro | null>(null);
 
-  protected readonly opciones: OpcionFiltro[] = [
-    { valor: null, texto: 'Todos' },
-    { valor: 'QUIERO_LEER', texto: 'Quiero leer' },
-    { valor: 'LEYENDO', texto: 'Leyendo' },
-    { valor: 'LEIDO', texto: 'Leído' },
-  ];
+  protected readonly estados = ESTADOS_LIBRO;
 }

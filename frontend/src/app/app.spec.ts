@@ -286,5 +286,12 @@ describe('App', () => {
       expect(titulos(pantalla)).toEqual([]);
       expect(pantalla.querySelector('ul.libros')?.textContent).toContain('No hay libros con este estado.');
     });
+
+    it('la tarjeta muestra el estado con su texto, no el valor del enum', async () => {
+      const pantalla = await abrir([libro(3, 'Leído C', 'LEIDO')]);
+
+      const estado = pantalla.querySelector('ul.libros li dt:nth-of-type(2) + dd')!.textContent!.trim();
+      expect(estado).toBe('Leído');
+    });
   });
 });
