@@ -69,7 +69,7 @@
             <dt>Estado</dt>
             <dd>{{ libro.estado | estadoLibro }}</dd>
             <dt>Fecha de fin</dt>
-            <dd>{{ libro.fechaFin }}</dd>
+            <dd>{{ (libro.fechaFin | date: 'dd/MM/yyyy') ?? '—' }}</dd>
             <dt>Nota</dt>
             <dd>{{ libro.nota }}</dd>
             <dt>Comentario</dt>

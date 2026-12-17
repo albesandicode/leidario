@@ -9,6 +9,7 @@ import {
   viewChild,
   viewChildren,
 } from '@angular/core';
+import { DatePipe } from '@angular/common';
 import { RouterOutlet } from '@angular/router';
 import { EstadoLibroPipe } from './estado-libro.pipe';
 import { FiltroEstados } from './filtro-estados';
@@ -17,7 +18,7 @@ import { LibroForm } from './libro-form';
 import { LibroService } from './libro.service';
 
 @Component({
-  imports: [RouterOutlet, LibroForm, FiltroEstados, EstadoLibroPipe],
+  imports: [RouterOutlet, LibroForm, FiltroEstados, EstadoLibroPipe, DatePipe],
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',
