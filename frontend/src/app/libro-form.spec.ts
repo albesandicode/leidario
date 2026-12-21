@@ -90,6 +90,7 @@ describe('LibroForm', () => {
       fechaFin: null,
       nota: null,
       comentario: null,
+      isbn: null,
     });
 
     peticion.flush({ id: 1, ...peticion.request.body });
@@ -144,6 +145,31 @@ describe('LibroForm', () => {
     peticion.flush({ id: 1, ...peticion.request.body });
   });
 
+  it('con ISBN 12345 avisa del formato y no envía nada', async () => {
+    escribir('titulo', 'El nombre del viento');
+    escribir('estado', 'LEYENDO');
+    escribir('isbn', '12345');
+
+    await pulsarGuardar();
+
+    expect(pantalla.textContent).toContain(
+      'El ISBN tiene que tener 10 o 13 cifras; el de 10 puede acabar en X',
+    );
+    http.expectNone(URL);
+  });
+
+  it('un ISBN de 10 acabado en X va en el POST', async () => {
+    escribir('titulo', 'El nombre del viento');
+    escribir('estado', 'LEYENDO');
+    escribir('isbn', '080442957X');
+
+    await pulsarGuardar();
+
+    const peticion = http.expectOne({ method: 'POST', url: URL });
+    expect(peticion.request.body.isbn).toBe('080442957X');
+    peticion.flush({ id: 1, ...peticion.request.body });
+  });
+
   describe('editando un libro', () => {
     const libro = {
       id: 7,
@@ -153,6 +179,7 @@ describe('LibroForm', () => {
       fechaFin: '2026-11-10',
       nota: 5,
       comentario: 'Muy bueno.',
+      isbn: '9780756404741',
     };
 
     async function abrirParaEditar(): Promise<void> {
@@ -170,6 +197,7 @@ describe('LibroForm', () => {
       expect(campo<HTMLInputElement>('fechaFin').value).toBe('2026-11-10');
       expect(campo<HTMLInputElement>('nota').value).toBe('5');
       expect(campo<HTMLTextAreaElement>('comentario').value).toBe('Muy bueno.');
+      expect(campo<HTMLInputElement>('isbn').value).toBe('9780756404741');
     });
 
     it('al guardar manda un PUT a su id con los 6 datos y avisa de que se ha guardado', async () => {
@@ -189,6 +217,7 @@ describe('LibroForm', () => {
         fechaFin: '2026-11-10',
         nota: 4,
         comentario: 'Muy bueno.',
+        isbn: '9780756404741',
       });
 
       peticion.flush({ id: 7, ...peticion.request.body });

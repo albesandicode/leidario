@@ -18,6 +18,7 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 
 @Entity
 @Table(name = "libros")
@@ -51,6 +52,10 @@ public class Libro {
 	// TEXT: sin el límite de 255 caracteres de un VARCHAR por defecto
 	@Column(columnDefinition = "TEXT")
 	private String comentario;
+
+	// Opcional: null o vacío valen; si viene, 10 o 13 cifras (el de 10 puede acabar en X)
+	@Pattern(regexp = "\\d{9}[\\dX]|\\d{13}|", message = "El ISBN tiene que tener 10 o 13 cifras; el de 10 puede acabar en X")
+	private String isbn;
 
 	// JPA necesita un constructor sin argumentos
 	public Libro() {
@@ -114,5 +119,13 @@ public class Libro {
 
 	public void setComentario(String comentario) {
 		this.comentario = comentario;
+	}
+
+	public String getIsbn() {
+		return isbn;
+	}
+
+	public void setIsbn(String isbn) {
+		this.isbn = isbn;
 	}
 }

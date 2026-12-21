@@ -105,3 +105,17 @@
 .aviso:empty {
   display: none;
 }
+
+/* Portada de Open Library: ancho fijo y alto según la imagen */
+.portada {
+  display: block;
+  width: 90px;
+  height: auto;
+  margin-bottom: 0.5rem;
+}
+
+.sin-portada {
+  margin: 0 0 0.5rem;
+  font-size: 0.875rem;
+  color: #6b6b6b;
+}

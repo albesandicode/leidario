@@ -322,6 +322,33 @@ describe('App', () => {
       expect(pantalla.querySelector('ul.libros')?.textContent?.trim()).toBe('Aún no hay libros que mostrar.');
     });
 
+    it('con ISBN, la tarjeta pide la portada a Open Library', async () => {
+      const pantalla = await abrir([{ ...libro(1, 'Leyendo A', 'LEYENDO'), isbn: '9780756404741' }]);
+
+      const img = pantalla.querySelector<HTMLImageElement>('ul.libros li img.portada')!;
+      expect(img.getAttribute('src')).toBe(
+        'https://covers.openlibrary.org/b/isbn/9780756404741-M.jpg?default=false',
+      );
+      expect(img.alt).toBe('Portada de Leyendo A');
+    });
+
+    it('sin ISBN, la tarjeta dice «Este libro no tiene portada.» y no hay imagen', async () => {
+      const pantalla = await abrir([libro(1, 'Leyendo A', 'LEYENDO')]);
+
+      expect(pantalla.querySelector('ul.libros li img')).toBeNull();
+      expect(pantalla.querySelector('ul.libros li')?.textContent).toContain('Este libro no tiene portada.');
+    });
+
+    it('si la portada no carga, se quita la imagen y sale el texto', async () => {
+      const pantalla = await abrir([{ ...libro(1, 'Leyendo A', 'LEYENDO'), isbn: '9999999999999' }]);
+
+      pantalla.querySelector('ul.libros li img.portada')!.dispatchEvent(new Event('error'));
+      await fixture.whenStable();
+
+      expect(pantalla.querySelector('ul.libros li img')).toBeNull();
+      expect(pantalla.querySelector('ul.libros li')?.textContent).toContain('Este libro no tiene portada.');
+    });
+
     it('mientras el GET no ha respondido, la lista no dice nada', () => {
       fixture = TestBed.createComponent(App);
       fixture.detectChanges();
