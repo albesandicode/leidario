@@ -1,3 +1,40 @@
+/* Cuadrícula de tarjetas: 2 columnas en el móvil y 4 desde 1280 px.
+   minmax(0, 1fr): un título largo no ensancha la columna ni da scroll horizontal */
+.libros {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 1280px) {
+  .libros {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.libros > li {
+  min-width: 0;
+  padding: 0.75rem;
+  border: 1px solid #6b6b6b;
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+
+/* «Aún no hay libros…» y «No hay libros con este estado.» ocupan toda la fila y no son tarjeta */
+.libros > li.vacio {
+  grid-column: 1 / -1;
+  padding: 0;
+  border: none;
+}
+
+/* Sin la sangría de 40 px que pone el navegador: en una tarjeta estrecha se come el texto */
+.libros dd {
+  margin: 0 0 0.25rem;
+}
+
 /* El título del libro es el botón de editar: ocupa todo el ancho y mide al menos 44 px */
 .libros h2 {
   margin: 0;
@@ -106,11 +143,13 @@
   display: none;
 }
 
-/* Portada de Open Library: ancho fijo y alto según la imagen */
+/* Portada de Open Library: arriba de la tarjeta, a todo su ancho y en proporción de libro (2:3) */
 .portada {
   display: block;
-  width: 90px;
+  width: 100%;
   height: auto;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
   margin-bottom: 0.5rem;
 }
 
