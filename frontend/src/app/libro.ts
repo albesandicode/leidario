@@ -11,6 +11,7 @@ export interface Libro {
   fechaFin: string | null;
   nota: number | null;
   comentario: string | null;
+  isbn: string | null;
 }
 
 // Lo que se envía en el POST: igual que Libro, pero sin id (lo pone el servidor)
@@ -21,4 +22,5 @@ export interface NuevoLibro {
   fechaFin: string | null;
   nota: number | null;
   comentario: string | null;
+  isbn: string | null;
 }

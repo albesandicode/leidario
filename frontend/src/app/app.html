@@ -63,6 +63,20 @@
             </button>
           </div>
           <p class="pista" [id]="'cambiar-' + libro.id">Cambiar datos</p>
+          <!-- default=false: si Open Library no tiene portada responde 404 y salta (error) -->
+          @if (libro.isbn && !sinPortada().has(libro.isbn)) {
+            <img
+              class="portada"
+              [src]="'https://covers.openlibrary.org/b/isbn/' + libro.isbn + '-M.jpg?default=false'"
+              [alt]="'Portada de ' + libro.titulo"
+              width="90"
+              height="135"
+              loading="lazy"
+              (error)="portadaFalla(libro.isbn)"
+            />
+          } @else {
+            <p class="sin-portada">Este libro no tiene portada.</p>
+          }
           <dl>
             <dt>Autor</dt>
             <dd>{{ libro.autor }}</dd>

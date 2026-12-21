@@ -32,6 +32,7 @@ public class LibroService {
 			libro.setFechaFin(datos.getFechaFin());
 			libro.setNota(datos.getNota());
 			libro.setComentario(datos.getComentario());
+			libro.setIsbn(datos.getIsbn());
 			return libroRepository.save(libro);
 		});
 	}

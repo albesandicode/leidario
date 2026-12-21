@@ -425,4 +425,108 @@ class LibroControllerTest {
 
 		verify(libroService).eliminar(eq(99L));
 	}
+
+	private static final String MENSAJE_ISBN = "El ISBN tiene que tener 10 o 13 cifras; el de 10 puede acabar en X";
+
+	@Test
+	void postConIsbnDe13CifrasLoGuardaYLoDevuelve() throws Exception {
+		Libro guardado = libroDePrueba();
+		guardado.setIsbn("9780756404741");
+		when(libroService.guardar(any(Libro.class))).thenReturn(guardado);
+
+		String json = """
+				{
+				  "titulo": "El nombre del viento",
+				  "estado": "LEIDO",
+				  "nota": 5,
+				  "isbn": "9780756404741"
+				}
+				""";
+
+		mockMvc.perform(post("/api/libros")
+				.contentType(MediaType.APPLICATION_JSON)
+				.content(json))
+				.andExpect(status().isCreated())
+				.andExpect(jsonPath("$.isbn").value("9780756404741"));
+
+		verify(libroService).guardar(any(Libro.class));
+	}
+
+	@Test
+	void postConIsbnDe10AcabadoEnXLoGuarda() throws Exception {
+		when(libroService.guardar(any(Libro.class))).thenReturn(libroDePrueba());
+
+		String json = """
+				{
+				  "titulo": "El nombre del viento",
+				  "estado": "LEYENDO",
+				  "isbn": "080442957X"
+				}
+				""";
+
+		mockMvc.perform(post("/api/libros")
+				.contentType(MediaType.APPLICATION_JSON)
+				.content(json))
+				.andExpect(status().isCreated());
+
+		verify(libroService).guardar(any(Libro.class));
+	}
+
+	@Test
+	void postConIsbnVacioLoGuarda() throws Exception {
+		when(libroService.guardar(any(Libro.class))).thenReturn(libroDePrueba());
+
+		String json = """
+				{
+				  "titulo": "El nombre del viento",
+				  "estado": "LEYENDO",
+				  "isbn": ""
+				}
+				""";
+
+		mockMvc.perform(post("/api/libros")
+				.contentType(MediaType.APPLICATION_JSON)
+				.content(json))
+				.andExpect(status().isCreated());
+
+		verify(libroService).guardar(any(Libro.class));
+	}
+
+	@Test
+	void postConIsbnDe11CifrasDevuelve400YNoGuarda() throws Exception {
+		String json = """
+				{
+				  "titulo": "El nombre del viento",
+				  "estado": "LEYENDO",
+				  "isbn": "97807564047"
+				}
+				""";
+
+		mockMvc.perform(post("/api/libros")
+				.contentType(MediaType.APPLICATION_JSON)
+				.content(json))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.mensaje").value(MENSAJE_ISBN));
+
+		verify(libroService, never()).guardar(any(Libro.class));
+	}
+
+	@Test
+	void putConXEnMedioDelIsbnDevuelve400YNoEdita() throws Exception {
+		String json = """
+				{
+				  "titulo": "El nombre del viento",
+				  "estado": "LEYENDO",
+				  "isbn": "12345X7890"
+				}
+				""";
+
+		mockMvc.perform(put("/api/libros/1")
+				.contentType(MediaType.APPLICATION_JSON)
+				.content(json))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.mensaje").value(MENSAJE_ISBN));
+
+		verify(libroService, never()).editar(any(), any());
+	}
 }

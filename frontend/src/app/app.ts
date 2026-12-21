@@ -44,6 +44,9 @@ export class App {
   // Aviso que se lee en voz alta (role="status") después de borrar
   protected readonly aviso = signal<string | null>(null);
 
+  // ISBN cuya portada no ha cargado (Open Library responde 404): en su lugar sale el texto
+  protected readonly sinPortada = signal<ReadonlySet<string>>(new Set());
+
   // Id de la × que tiene que recibir el foco al cancelar
   private readonly focoEnBorrar = signal<number | null>(null);
 
@@ -85,6 +88,11 @@ export class App {
   protected alGuardar(): void {
     this.libroEditando.set(null);
     this.cargar();
+  }
+
+  // Set nuevo (no add sobre el mismo) para que la señal avise del cambio
+  protected portadaFalla(isbn: string): void {
+    this.sinPortada.update((s) => new Set(s).add(isbn));
   }
 
   protected pedirBorrar(libro: Libro): void {

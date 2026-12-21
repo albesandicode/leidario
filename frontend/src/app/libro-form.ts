@@ -63,6 +63,22 @@ function textoONull(valor: string): string | null {
       <label for="autor">Autor</label>
       <input id="autor" type="text" formControlName="autor" />
 
+      <label for="isbn">ISBN (opcional)</label>
+      <input
+        id="isbn"
+        type="text"
+        inputmode="text"
+        autocomplete="off"
+        formControlName="isbn"
+        [attr.aria-invalid]="mostrarError('isbn')"
+        [attr.aria-describedby]="mostrarError('isbn') ? 'error-isbn' : null"
+      />
+      @if (mostrarError('isbn')) {
+        <p id="error-isbn" class="error" role="alert">
+          El ISBN tiene que tener 10 o 13 cifras; el de 10 puede acabar en X
+        </p>
+      }
+
       <label for="estado">Estado</label>
       <select
         id="estado"
@@ -189,6 +205,11 @@ export class LibroForm {
       validators: [Validators.required, sinSoloEspacios],
     }),
     autor: new FormControl('', { nonNullable: true }),
+    // Opcional: vacío vale (pattern no mira el vacío); si no, 10 o 13 cifras (el de 10 puede acabar en X)
+    isbn: new FormControl('', {
+      nonNullable: true,
+      validators: Validators.pattern(/^(\d{9}[\dX]|\d{13})$/),
+    }),
     estado: new FormControl('', { nonNullable: true, validators: Validators.required }),
     fechaFin: new FormControl('', { nonNullable: true }),
     nota: new FormControl<number | null>(null, [
@@ -216,6 +237,7 @@ export class LibroForm {
           fechaFin: libro.fechaFin ?? '',
           nota: libro.nota,
           comentario: libro.comentario ?? '',
+          isbn: libro.isbn ?? '',
         });
         // El foco va al título: en el móvil, además, el navegador sube hasta el formulario
         this.campoTitulo().nativeElement.focus();
@@ -250,6 +272,7 @@ export class LibroForm {
       fechaFin: textoONull(valor.fechaFin),
       nota: valor.nota,
       comentario: textoONull(valor.comentario),
+      isbn: textoONull(valor.isbn),
     };
 
     // Con un libro para editar → PUT con su id; si no → POST de uno nuevo

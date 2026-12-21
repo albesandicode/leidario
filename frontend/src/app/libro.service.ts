@@ -17,7 +17,7 @@ export class LibroService {
     return this.http.post<Libro>(this.url, libro);
   }
 
-  // Reemplaza los 6 datos del libro con ese id
+  // Reemplaza los 7 datos del libro con ese id
   editar(id: number, libro: NuevoLibro): Observable<Libro> {
     return this.http.put<Libro>(`${this.url}/${id}`, libro);
   }
