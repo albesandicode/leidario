@@ -15,7 +15,12 @@
   }
 }
 
+/* En columna: la fila de botones baja hasta el final aunque la tarjeta de al lado sea más alta.
+   position: relative para colocar la › respecto a la tarjeta */
 .libros > li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
   min-width: 0;
   padding: 0.75rem;
   border: 1px solid #6b6b6b;
@@ -28,6 +33,10 @@
   grid-column: 1 / -1;
   padding: 0;
   border: none;
+}
+
+.libros dl {
+  margin-top: 0.5rem;
 }
 
 /* Sin la sangría de 40 px que pone el navegador: en una tarjeta estrecha se come el texto */
@@ -43,9 +52,7 @@
 
 .editar {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  gap: 0.5rem;
   width: 100%;
   min-height: 44px;
   padding: 0;
@@ -58,10 +65,20 @@
 }
 
 /* La › va en CSS: así no forma parte del texto del título.
-   El «/ ''» le da un texto alternativo vacío para que el lector de pantalla no la lea */
+   El «/ ''» le da un texto alternativo vacío para que el lector de pantalla no la lea.
+   Va abajo a la izquierda, en la fila de la ×; al pulsarla se pulsa el botón del título */
 .editar::after {
   content: '›' / '';
+  position: absolute;
+  bottom: 0.75rem;
+  left: 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
   font-size: 1.5rem;
+  line-height: 1;
   color: #6b6b6b;
 }
 
@@ -76,21 +93,12 @@
   color: #6b6b6b;
 }
 
-/* Cabecera de la tarjeta: el título (editar) ocupa el ancho y la × queda a la derecha */
-.cabecera {
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-}
-
-.cabecera h2 {
-  flex: 1;
-  min-width: 0;
-}
-
-/* La × es pequeña a la vista, pero su zona táctil mide 44 × 44 px */
+/* La × va al final de la tarjeta, a la derecha.
+   Es pequeña a la vista, pero su zona táctil mide 44 × 44 px */
 .borrar {
   flex: none;
+  align-self: flex-end;
+  margin-top: auto;
   width: 44px;
   height: 44px;
   padding: 0;
