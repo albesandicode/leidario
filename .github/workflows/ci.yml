@@ -52,13 +52,13 @@ jobs:
         working-directory: frontend       # carpeta donde se lanzan los comandos
 
     steps:
-      - name: Descargar el código     # se queda igual: la máquina empieza vacía
+      - name: Descargar el código
         uses: actions/checkout@v5
 
       - name: Preparar Node
-        uses: actions/setup-node@v7   
+        uses: actions/setup-node@v7
         with:
-          node-version: "24"        
+          node-version: "24"
 
       - name: Instalar las dependencias
         run: npm ci

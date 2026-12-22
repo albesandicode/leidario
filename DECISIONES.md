@@ -18,7 +18,11 @@ Opciones: Un repo con las dos partes, o dos repos separados (como en ModNestMC).
 
 Por qué: Es una app pequeña de un solo desarrollador. Con un repo, un ticket que toca las dos partes va en un solo PR, y el brief, el CLAUDE.md y este archivo están en un único sitio.
 
-Riesgo o pendiente: El CI tiene que saber qué parte ha cambiado para no compilar las dos en cada push. Lo resuelvo con dos workflows, uno por carpeta.
+CI (actualizado el 22-12-2026, APP3-020): un solo archivo de CI con dos jobs, backend y frontend, que se ejecutan siempre los dos. Sustituye a la idea inicial de dos workflows, uno por carpeta.
+
+Por qué: Leidario es pequeño y pasar siempre los dos tarda poco, así que cada PR se comprueba entera.
+
+Riesgo o pendiente: Si el proyecto crece y las pruebas tardan mucho, lo separaría en dos archivos, uno por carpeta.
 
 ## 3. Base de datos en local
 
