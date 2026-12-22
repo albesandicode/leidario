@@ -44,3 +44,24 @@ jobs:
 
       - name: Ejecutar los tests del backend
         run: ./mvnw -B test
+
+  frontend:
+    runs-on: ubuntu-latest            # otro ordenador vacío
+    defaults:
+      run:
+        working-directory: frontend       # carpeta donde se lanzan los comandos
+
+    steps:
+      - name: Descargar el código     # se queda igual: la máquina empieza vacía
+        uses: actions/checkout@v5
+
+      - name: Preparar Node
+        uses: actions/setup-node@v7   
+        with:
+          node-version: "24"        
+
+      - name: Instalar las dependencias
+        run: npm ci
+
+      - name: Ejecutar los tests del frontend
+        run: npm test -- --watch=false
