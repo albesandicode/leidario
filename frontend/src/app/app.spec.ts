@@ -284,7 +284,7 @@ describe('App', () => {
       await pulsar(pantalla, 'Leído');
 
       expect(titulos(pantalla)).toEqual([]);
-      expect(pantalla.querySelector('ul.libros')?.textContent).toContain('No hay libros con este estado.');
+      expect(pantalla.querySelector('ul.libros')?.textContent).toContain('No hay gatos con este estado.');
     });
 
     it('la tarjeta muestra el estado con su texto, no el valor del enum', async () => {
