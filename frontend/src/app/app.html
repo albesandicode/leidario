@@ -70,11 +70,13 @@
             <dt>Autor</dt>
             <dd>{{ libro.autor }}</dd>
             <dt>Estado</dt>
-            <dd>{{ libro.estado | estadoLibro }}</dd>
+            <dd class="destacado">{{ libro.estado | estadoLibro }}</dd>
             <dt>Fecha de fin</dt>
             <dd>{{ (libro.fechaFin | date: 'dd/MM/yyyy') ?? '—' }}</dd>
-            <dt>Nota</dt>
-            <dd>{{ libro.nota }}</dd>
+            @if (libro.nota !== null) {
+              <dt>Nota</dt>
+              <dd class="destacado">{{ libro.nota }}</dd>
+            }
             <dt>Comentario</dt>
             <dd>{{ libro.comentario }}</dd>
           </dl>
