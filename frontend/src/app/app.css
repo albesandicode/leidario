@@ -35,13 +35,23 @@
   border: none;
 }
 
+/* Etiquetas y datos, en segundo plano */
 .libros dl {
   margin-top: 0.5rem;
+  font-size: 0.875rem;
+  color: #6b6b6b;
 }
 
 /* Sin la sangría de 40 px que pone el navegador: en una tarjeta estrecha se come el texto */
 .libros dd {
   margin: 0 0 0.25rem;
+}
+
+/* El estado y la nota: lo primero que se ve después del título */
+.libros .destacado {
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: #1f1f1f;
 }
 
 /* El título del libro es el botón de editar: ocupa todo el ancho y mide al menos 44 px */
